@@ -2,6 +2,7 @@
 """Verify that the built Retrine dylib exports Pixie's dynamically resolved settings API."""
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -20,7 +21,13 @@ def imports():
 
 def main(dylib):
     required = imports()
-    symbols = subprocess.check_output(["xcrun", "nm", "-gU", dylib], text=True)
+    if shutil.which("xcrun"):
+        nm_command = ["xcrun", "nm", "-gU", dylib]
+    elif shutil.which("llvm-nm"):
+        nm_command = ["llvm-nm", "--extern-only", "--defined-only", dylib]
+    else:
+        sys.exit("check-pixie: requires xcrun (macOS) or llvm-nm (Linux)")
+    symbols = subprocess.check_output(nm_command, text=True)
     missing = required - {line.split()[-1][1:] for line in symbols.splitlines() if line.strip()}
     if missing:
         sys.exit("Missing Retrine exports for Pixie: " + ", ".join(sorted(missing)))
