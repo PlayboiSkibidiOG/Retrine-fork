@@ -122,6 +122,12 @@ jobs:
           pipx install git+https://github.com/asdfzxcvbn/pyzule-rw.git@740d3716dcd98c20c000f12cdb88f1f0b2a533a4
           bash scripts/install-ldid.sh
 
+      - name: Install LLVM
+        if: steps.kit.outputs.route == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y llvm
+
       - name: Assemble IPA
         if: steps.kit.outputs.route == 'linux'
         env:
